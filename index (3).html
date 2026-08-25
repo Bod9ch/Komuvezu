@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Кому що везу — списки подарунків і перевірка на кордон</title>
+<meta name="description" content="Списки подарунків: хто, що, статус покупки, фото товару, підказки за інтересами і перевірка, чи проїде це через кордон.">
+<meta name="theme-color" content="#FBFBFA">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBFBFA; --surface:#FFFFFF; --ink:#0B0B0C; --ink-2:#3C3C41; --muted:#86868B;
+  --line:rgba(0,0,0,.09); --line-2:rgba(0,0,0,.16); --hover:#F2F2F0;
+  --ok:#0F7A4A; --warn:#9A6300; --info:#2E5AAC; --stop:#B3271E; --go:#12874F;
+  --ok-bg:#F1F7F3; --warn-bg:#FBF5EA; --info-bg:#F1F4FB; --stop-bg:#FBF1F0;
+  --r:16px; --r-s:10px; --gut:clamp(18px,4vw,56px);
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 10px 34px rgba(0,0,0,.08);
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter","Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.45;
+  letter-spacing:-.011em;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
+button,input,select,textarea{font-family:inherit;letter-spacing:inherit;color:inherit}
+::selection{background:#0B0B0C;color:#fff}
+[hidden]{display:none !important}
+h1,h2,h3,p{margin:0}
+.label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.wide{width:100%;max-width:1560px;margin:0 auto;padding-left:var(--gut);padding-right:var(--gut)}
+
+/* ── кнопки ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:42px;padding:0 18px;
+  border-radius:99px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-size:14.5px;font-weight:500;
+  cursor:pointer;transition:transform .16s var(--ease),opacity .16s,background .16s;text-decoration:none;white-space:nowrap}
+.btn:hover{opacity:.86}
+.btn:active{transform:scale(.98)}
+.btn--ghost{background:transparent;color:var(--ink);border-color:var(--line-2)}
+.btn--ghost:hover{background:var(--hover);opacity:1}
+.btn--sm{height:36px;padding:0 14px;font-size:13.5px}
+.btn--danger{background:transparent;border-color:var(--line-2);color:var(--stop)}
+.btn--danger:hover{background:var(--stop-bg);opacity:1}
+.icon-btn{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:99px;border:1px solid transparent;
+  background:transparent;cursor:pointer;color:var(--ink-2)}
+.icon-btn:hover{background:var(--hover);color:var(--ink)}
+.link{background:none;border:0;padding:4px 2px;color:var(--muted);font-size:13.5px;cursor:pointer}
+.link:hover{color:var(--ink)}
+
+/* ── верхня панель ── */
+.bar{position:sticky;top:0;z-index:40;background:rgba(251,251,250,.86);
+  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.bar__in{display:flex;align-items:center;gap:10px;height:60px}
+.brand{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:500;background:none;border:0;padding:6px 4px;cursor:pointer}
+.brand i{width:9px;height:9px;border-radius:99px;background:var(--ink);display:block;font-style:normal;flex:none}
+.back{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 15px 0 11px;border-radius:99px;
+  border:1px solid var(--line-2);background:var(--surface);font-size:14px;cursor:pointer;max-width:230px}
+.back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.back:hover{background:var(--hover)}
+.bar__title{display:flex;flex-direction:column;min-width:0;margin-left:4px}
+.bar__title b{font-size:15px;font-weight:600;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar__title span{font-size:12px;color:var(--muted)}
+.bar__acts{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}
+.tabs{display:flex;gap:2px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:0 0 8px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{height:34px;padding:0 13px;border-radius:99px;border:0;background:transparent;font-size:14px;color:var(--muted);
+  cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
+.tab:hover{background:var(--hover);color:var(--ink)}
+.tab[aria-current=page]{background:var(--ink);color:#fff}
+.tab b{font-weight:400;opacity:.62;font-size:13px}
+.meter{height:2px;background:var(--line);position:relative;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;width:0;background:var(--ink);transition:width .5s var(--ease)}
+.meter.is-near i{background:var(--warn)}
+.meter.is-over i{background:var(--stop)}
+
+/* ── головна ── */
+.home{padding:clamp(40px,9vh,110px) 0 60px}
+.home h1{font-size:clamp(42px,7.2vw,104px);line-height:.96;font-weight:600;letter-spacing:-.045em;max-width:16ch}
+.compose{margin-top:clamp(28px,5vh,54px);max-width:1100px}
+.field{position:relative;border-bottom:1.5px solid var(--line-2);transition:border-color .2s;display:flex;align-items:flex-end;gap:12px}
+.field:focus-within{border-color:var(--ink)}
+.field input{flex:1;min-width:0;border:0;background:transparent;padding:10px 0 14px;
+  font-size:clamp(22px,3.2vw,40px);font-weight:500;letter-spacing:-.03em}
+.field input::placeholder{color:#C2C2C6}
+.field .go{width:44px;height:44px;margin-bottom:8px;border-radius:99px;border:0;background:var(--ink);color:#fff;
+  cursor:pointer;opacity:0;transform:scale(.85);transition:opacity .18s,transform .18s var(--ease);flex:none}
+.field.is-filled .go{opacity:1;transform:none}
+.field__to{display:flex;align-items:center;gap:6px;margin-bottom:14px;flex:none;font-size:13px;color:var(--muted)}
+.field__to select{height:34px;border:1px solid var(--line-2);border-radius:99px;background:var(--surface);padding:0 10px;font-size:13.5px}
+.hint{margin-top:12px;font-size:14px;color:var(--muted)}
+.hint b{font-weight:500;color:var(--ink-2)}
+
+/* уточнення «кому» — стрілка вниз */
+.ask{margin-top:14px;animation:drop .3s var(--ease) both}
+@keyframes drop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.ask__arrow{color:var(--go);display:block;margin-left:6px}
+.ask__box{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px;border:1px solid var(--line-2);
+  border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow)}
+.ask__box .label{width:100%}
+.pill{height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line-2);background:var(--surface);font-size:14px;cursor:pointer}
+.pill:hover{background:var(--hover)}
+.ask__new{height:38px;border:1.5px solid var(--go);border-radius:99px;padding:0 15px;font-size:14.5px;
+  background:var(--ok-bg);min-width:190px;color:var(--ink)}
+.ask__new::placeholder{color:#6E9C84}
+.ask__new:focus{box-shadow:0 0 0 4px rgba(18,135,79,.16)}
+
+/* картки списків */
+.lists{margin-top:clamp(44px,8vh,86px)}
+.lists__head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;
+  cursor:pointer;transition:transform .18s var(--ease),box-shadow .18s,border-color .18s;display:flex;flex-direction:column;gap:12px;min-height:150px}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--line-2)}
+.card__top{display:flex;align-items:flex-start;gap:10px}
+.card__top h3{font-size:17px;font-weight:600;letter-spacing:-.02em;flex:1;min-width:0}
+.kind{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line-2);
+  border-radius:99px;padding:3px 9px;white-space:nowrap}
+.card__stat{margin-top:auto;font-size:13px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.card__bar{height:3px;border-radius:99px;background:var(--hover);overflow:hidden}
+.card__bar i{display:block;height:100%;background:var(--go);width:0}
+.card--add{border-style:dashed;align-items:center;justify-content:center;color:var(--muted);font-size:14.5px;gap:6px;text-align:center}
+.card--add:hover{color:var(--ink)}
+
+/* ── список ── */
+.page{padding:0 0 90px}
+.meter__row{display:flex;justify-content:space-between;gap:12px;padding:14px 0 10px;font-size:13px;color:var(--muted)}
+.meter__row b{color:var(--ink);font-weight:500}
+.meter__row .over{color:var(--stop)}
+.tools{display:flex;gap:8px;align-items:center;padding:2px 0 10px;overflow-x:auto;scrollbar-width:none}
+.tools::-webkit-scrollbar{display:none}
+.tools input[type=search]{flex:0 1 320px;min-width:150px;height:36px;border-radius:99px;border:1px solid var(--line-2);
+  background:var(--surface);padding:0 14px;font-size:14px}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line-2);background:var(--surface);
+  font-size:13.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip .num{margin-left:5px;opacity:.6}
+
+.group{margin-top:26px}
+.group__head{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.group__head h2{font-size:19px;font-weight:600;letter-spacing:-.02em;cursor:pointer}
+.group__head h2:hover{color:var(--ink-2)}
+.group__head .label{margin-left:auto}
+.item{display:flex;align-items:center;gap:14px;padding:12px 12px;margin:0 -12px;border-bottom:1px solid var(--line);
+  border-radius:12px;cursor:pointer;transition:background .14s}
+.item:hover{background:var(--hover)}
+.tick{flex:none;width:26px;height:26px;border-radius:99px;border:1.5px solid var(--line-2);background:transparent;cursor:pointer;
+  display:grid;place-items:center;font-size:12px;color:var(--muted);padding:0;transition:.15s}
+.tick:hover{border-color:var(--ink)}
+.tick[data-s=ordered]{border-color:var(--warn);color:var(--warn)}
+.tick[data-s=bought],.tick[data-s=packed],.tick[data-s=given]{background:var(--ink);border-color:var(--ink);color:#fff}
+.item__text{min-width:0;flex:1}
+.item__title{font-size:15.5px;font-weight:500;letter-spacing:-.015em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item__title.is-done{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-2)}
+.item__meta{font-size:12.5px;color:var(--muted);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dot{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.dot::before{content:"";width:6px;height:6px;border-radius:99px;background:currentColor;flex:none}
+.dot--ok{color:var(--ok)}.dot--warn{color:var(--warn)}.dot--doc{color:var(--info)}.dot--stop{color:var(--stop)}
+.st{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:99px;font-size:11.5px;
+  border:1px solid var(--line-2);color:var(--ink-2);background:var(--surface)}
+.st--ordered{border-color:#E4CDA4;background:var(--warn-bg);color:var(--warn)}
+.st--bought,.st--packed{border-color:#BCD9C8;background:var(--ok-bg);color:var(--ok)}
+.st--given{background:var(--ink);border-color:var(--ink);color:#fff}
+.item__price{font-size:14px;color:var(--ink-2);flex:none}
+.item .icon-btn{opacity:0}
+.item:hover .icon-btn,.item:focus-within .icon-btn{opacity:1}
+.chev{flex:none;color:#C4C4C8}
+.empty{text-align:center;padding:60px 20px;color:var(--muted);font-size:14.5px;border:1px dashed var(--line-2);border-radius:var(--r);margin-top:24px}
+.empty p{max-width:36ch;margin:0 auto 16px}
+
+/* ── мініатюри ── */
+.thumb{flex:none;width:48px;height:48px;border-radius:var(--r-s);overflow:hidden;background:var(--hover);display:grid;
+  place-items:center;position:relative;border:1px solid var(--line)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb img.is-logo{object-fit:contain;padding:9px;background:#fff}
+.thumb span{font-size:15px;font-weight:500;color:var(--muted)}
+.thumb.is-loading::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:sweep 1.1s linear infinite}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.thumb--xl{width:clamp(110px,15vw,160px);height:clamp(110px,15vw,160px);border-radius:var(--r)}
+.thumb--xl span{font-size:34px}
+
+/* ── сторінка подарунка ── */
+.gift{padding-top:26px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);gap:clamp(20px,4vw,56px);align-items:start;animation:drop .3s var(--ease) both}
+.gift__hero{display:flex;gap:clamp(16px,2.5vw,26px);align-items:flex-start}
+.gift__head{flex:1;min-width:0}
+.title-input{width:100%;border:0;border-bottom:1px solid transparent;background:transparent;padding:2px 0 6px;
+  font-size:clamp(24px,3vw,38px);font-weight:600;letter-spacing:-.03em;line-height:1.12}
+.title-input:hover{border-bottom-color:var(--line)}
+.title-input:focus{border-bottom-color:var(--ink)}
+.who{margin-top:10px;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.who button{border:1px solid var(--line-2);background:var(--surface);height:32px;padding:0 12px;border-radius:99px;font-size:14px;cursor:pointer}
+.who button:hover{background:var(--hover)}
+.statusbar{display:flex;gap:5px;margin-top:24px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.statusbar::-webkit-scrollbar{display:none}
+.statusbar button{height:38px;padding:0 15px;border-radius:99px;border:1px solid var(--line-2);background:var(--surface);
+  font-size:14px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.statusbar button:hover{background:var(--hover)}
+.statusbar button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:26px}
+.fields .full{grid-column:1/-1}
+.f label{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:5px}
+.f input,.f select,.f textarea{width:100%;height:42px;border:1px solid var(--line-2);border-radius:var(--r-s);padding:0 12px;font-size:15px;background:var(--surface)}
+.f textarea{height:auto;padding:10px 12px;resize:vertical;min-height:70px;line-height:1.45}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--ink)}
+.verdict{border-radius:var(--r);padding:18px}
+.verdict--ok{background:var(--ok-bg)}.verdict--warn{background:var(--warn-bg)}
+.verdict--doc{background:var(--info-bg)}.verdict--stop{background:var(--stop-bg)}
+.verdict__head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.verdict__head .dot{font-size:15px;font-weight:500}
+.verdict__where{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);background:rgba(255,255,255,.72);border-radius:99px;padding:4px 10px}
+.verdict ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.verdict li{font-size:13.5px;color:var(--ink-2);line-height:1.5;padding-left:15px;position:relative}
+.verdict li::before{content:"";position:absolute;left:0;top:9px;width:6px;height:1px;background:currentColor;opacity:.4}
+.side{display:flex;flex-direction:column;gap:18px;position:sticky;top:80px}
+.suggest .label{display:block;margin-bottom:10px}
+.sug{display:flex;gap:7px;flex-wrap:wrap}
+.sug button{height:34px;padding:0 13px 0 10px;border-radius:99px;border:1px dashed var(--line-2);background:transparent;
+  font-size:13.5px;color:var(--ink-2);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.sug button:hover{border-style:solid;background:var(--surface);color:var(--ink)}
+.sug button::before{content:"+";font-size:14px;color:var(--muted)}
+.gift__foot{grid-column:1/-1;display:flex;gap:8px;align-items:center;margin-top:30px;padding-top:20px;border-top:1px solid var(--line);flex-wrap:wrap}
+.gift__foot .btn--danger{margin-left:auto}
+
+/* ── люди ── */
+.person{padding-top:26px;animation:drop .3s var(--ease) both}
+.person__hero{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.avatar{width:64px;height:64px;border-radius:99px;background:var(--ink);color:#fff;display:grid;place-items:center;
+  font-size:24px;font-weight:500;flex:none}
+.person__hero h1{font-size:clamp(26px,3.4vw,40px);font-weight:600;letter-spacing:-.03em}
+.tagbox{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:12px}
+.tag{height:32px;padding:0 8px 0 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line-2);
+  display:inline-flex;align-items:center;gap:6px;font-size:13.5px}
+.tag button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
+.tag button:hover{color:var(--stop)}
+.tagbox input{height:32px;border:1px dashed var(--line-2);border-radius:99px;padding:0 13px;font-size:13.5px;background:transparent;min-width:170px}
+.tagbox input:focus{border-style:solid;border-color:var(--go);background:var(--ok-bg)}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,.7fr);gap:clamp(20px,4vw,48px);margin-top:30px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.panel h3{font-size:15px;font-weight:600;margin-bottom:12px}
+.ideas{display:flex;flex-direction:column;gap:8px}
+.idea{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:var(--r-s);font-size:14px;background:var(--bg)}
+.idea b{font-weight:500;flex:1;min-width:0}
+.idea .icon-btn{width:30px;height:30px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:22px}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;cursor:pointer;
+  display:flex;gap:12px;align-items:center;transition:transform .16s var(--ease),box-shadow .16s}
+.pcard:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.pcard b{display:block;font-size:15.5px;font-weight:600;letter-spacing:-.02em}
+.pcard span{font-size:12.5px;color:var(--muted)}
+
+/* ── контекстне меню ── */
+.menu{position:fixed;z-index:80;min-width:196px;background:var(--surface);border:1px solid var(--line-2);
+  border-radius:12px;box-shadow:var(--shadow);padding:6px;display:none}
+.menu.is-on{display:block;animation:drop .14s var(--ease) both}
+.menu button{display:flex;align-items:center;gap:9px;width:100%;height:36px;padding:0 11px;border:0;background:none;
+  border-radius:8px;font-size:14px;cursor:pointer;text-align:left}
+.menu button:hover{background:var(--hover)}
+.menu button.danger{color:var(--stop)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+.menu .label{padding:8px 11px 4px}
+
+/* ── діалоги, тост ── */
+dialog{border:0;padding:0;border-radius:var(--r);background:var(--surface);color:var(--ink);width:min(600px,calc(100% - 28px));box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(11,11,12,.34);backdrop-filter:blur(3px)}
+.dlg{padding:24px}
+.dlg h3{font-size:20px;font-weight:600;letter-spacing:-.02em;margin-bottom:6px}
+.dlg__sub{font-size:13.5px;color:var(--muted);margin-bottom:18px}
+.dlg__foot{display:flex;gap:8px;align-items:center;margin-top:22px}
+.dlg__foot .link{margin-right:auto}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:99px;padding:3px;gap:3px;background:var(--hover)}
+.seg button{height:32px;padding:0 14px;border-radius:99px;border:0;background:transparent;font-size:13.5px;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.row .label{width:112px;flex:none}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.kind-opt{text-align:left;padding:14px;border:1px solid var(--line-2);border-radius:var(--r-s);background:var(--surface);cursor:pointer}
+.kind-opt[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.kind-opt b{display:block;font-size:14.5px;font-weight:600;margin-bottom:3px}
+.kind-opt span{font-size:12.5px;color:var(--muted)}
+.rules-list{max-height:56vh;overflow:auto;margin-top:6px}
+.rules-list .r{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.rules-list .r p{margin-top:3px;font-size:13px;color:var(--muted)}
+.rules-list .r b{font-size:14px;font-weight:500}
+.rules-list .r>div:first-child{width:126px;flex:none}
+.preview{max-height:36vh;overflow:auto;border:1px solid var(--line);border-radius:var(--r-s);margin-top:12px}
+.preview div{display:flex;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13.5px}
+.preview div:last-child{border:0}
+.preview i{font-style:normal;color:var(--muted);width:110px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,90px);z-index:90;display:flex;align-items:center;gap:14px;
+  background:var(--ink);color:#fff;border-radius:99px;padding:11px 12px 11px 18px;font-size:14px;box-shadow:var(--shadow);
+  opacity:0;transition:.28s var(--ease);pointer-events:none;max-width:calc(100% - 28px)}
+.toast.is-on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.toast button{background:rgba(255,255,255,.16);border:0;color:#fff;height:30px;padding:0 13px;border-radius:99px;font-size:13.5px;cursor:pointer;flex:none}
+
+@media (max-width:900px){
+  .gift{grid-template-columns:1fr}
+  .cols{grid-template-columns:1fr}
+  .side{position:static}
+}
+@media (max-width:620px){
+  .bar__acts .btn span{display:none}
+  .bar__acts .btn{width:36px;padding:0}
+  .brand span{display:none}
+  .kinds{grid-template-columns:1fr}
+  .item:hover{background:none}
+  .item .icon-btn{opacity:1}
+  .field__to{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+@media print{.bar,.tools,.meter__row,.gift__foot,.suggest,.tick,dialog,.toast,.icon-btn,.chev{display:none !important}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="bar" id="bar"><div class="wide"><div class="bar__in" id="barIn"></div><div id="barTabs"></div></div><div class="meter" id="meter"><i id="meterFill"></i></div></header>
+<main id="screen"></main>
+
+<div class="menu" id="menu"></div>
+<div class="toast" id="toast"><span id="toastText"></span><button id="toastAct" hidden></button></div>
+
+<dialog id="listDlg"><form class="dlg f" id="listForm" method="dialog">
+  <h3 id="listDlgTitle">Створити список</h3>
+  <p class="dlg__sub">Кожен список живе окремо: свої люди, свої подарунки, свій маршрут.</p>
+  <div class="kinds">
+    <button type="button" class="kind-opt" data-kind="gift" aria-pressed="true"><b>Подарунки іншим</b><span>Кому що везеш — з людьми й статусами</span></button>
+    <button type="button" class="kind-opt" data-kind="self" aria-pressed="false"><b>Список для себе</b><span>Покупки в дорогу без адресатів</span></button>
+  </div>
+  <div class="row"><span class="label">Назва</span><input id="listName" placeholder="Різдво вдома" required style="flex:1"></div>
+  <div class="row" style="border:0"><span class="label">Дата поїздки</span><input id="listDate" type="date" style="flex:1"></div>
+  <div class="dlg__foot"><button type="button" class="link" data-close="listDlg">Скасувати</button>
+    <button type="submit" class="btn" id="listSubmit">Створити</button></div>
+</form></dialog>
+
+<dialog id="importDlg"><div class="dlg f">
+  <h3>Імпортувати список</h3>
+  <p class="dlg__sub">Встав текст із нотаток. Я розберу рядки: «Мама — шарф», «шарф для мами», «- павербанк» під заголовком з іменем.</p>
+  <div class="row" style="padding-top:0"><span class="label">Куди</span>
+    <select id="importTarget" style="flex:1;min-width:160px;height:38px;border:1px solid var(--line-2);border-radius:var(--r-s);padding:0 10px;font-size:14.5px;background:var(--surface)"></select>
+    <input id="importName" placeholder="Назва нового списку" style="flex:1;min-width:160px;height:38px;border:1px solid var(--line-2);border-radius:var(--r-s);padding:0 12px;font-size:14.5px"></div>
+  <textarea id="importText" style="min-height:150px;margin-top:12px" placeholder="Мама:&#10;- шарф&#10;- кава&#10;&#10;Тато — павербанк&#10;книга для Олі"></textarea>
+  <div class="preview" id="importPreview" hidden></div>
+  <div class="dlg__foot"><span class="link" id="importCount" style="cursor:default"></span>
+    <button type="button" class="btn btn--ghost" data-close="importDlg">Скасувати</button>
+    <button type="button" class="btn" id="importGo" disabled>Імпортувати</button></div>
+</div></dialog>
+
+<dialog id="routeDlg"><div class="dlg">
+  <h3>Маршрут</h3>
+  <p class="dlg__sub">Від нього залежать і ліміти, і правила для кожного подарунка.</p>
+  <div class="row"><span class="label">Як їдеш</span><div class="seg"><button type="button" data-mode="air">Літак</button><button type="button" data-mode="land">Наземом</button></div></div>
+  <div class="row"><span class="label">Транзит</span><div class="seg"><button type="button" data-eu="1">Через ЄС</button><button type="button" data-eu="0">Напряму</button></div></div>
+  <div class="row" style="border:0"><span class="label">Курс $→€</span>
+    <input id="rate" type="number" step="0.01" min="0.1" max="3" style="width:100px;height:38px;border:1px solid var(--line-2);border-radius:var(--r-s);padding:0 12px;font-size:15px"></div>
+  <p style="font-size:13px;color:var(--muted)" id="routeNote"></p>
+  <div class="dlg__foot"><button class="link" data-act="rules" type="button">Усі правила</button><button class="btn" data-close="routeDlg" type="button">Готово</button></div>
+</div></dialog>
+
+<dialog id="rulesDlg"><div class="dlg">
+  <h3>Що і як їде через кордон</h3>
+  <p class="dlg__sub" id="rulesLimits"></p>
+  <div class="rules-list" id="rulesBody"></div>
+  <div class="dlg__foot"><span class="link" style="cursor:default">Орієнтир, не юридична консультація</span><button class="btn" data-close="rulesDlg" type="button">Закрити</button></div>
+</div></dialog>
+
+<dialog id="moreDlg"><div class="dlg">
+  <h3>Список</h3>
+  <div class="row"><span class="label">Файл</span>
+    <button class="btn btn--ghost btn--sm" id="exportBtn">Зберегти JSON</button>
+    <button class="btn btn--ghost btn--sm" id="importFileBtn">Завантажити JSON</button>
+    <input type="file" id="importFile" accept="application/json" hidden></div>
+  <div class="row"><span class="label">Список</span>
+    <button class="btn btn--ghost btn--sm" data-act="import">Імпорт із нотаток</button>
+    <button class="btn btn--ghost btn--sm" data-act="rename-list">Перейменувати</button>
+    <button class="btn btn--ghost btn--sm" id="printBtn">Друк</button></div>
+  <div class="row" style="border:0"><span class="label">Правила</span><button class="btn btn--ghost btn--sm" data-act="rules">Відкрити довідник</button></div>
+  <div class="dlg__foot"><button class="link danger" data-act="delete-list" style="color:var(--stop)">Видалити список</button>
+    <button class="btn" data-close="moreDlg" type="button">Закрити</button></div>
+</div></dialog>
+
+<script>
+"use strict";
+
+/* ══ 1 · сховище ══ */
+const KEY="gifts:v3", OLD2="gifts:v2", OLD1="gifts:v1";
+const store={
+  async get(k){ if(window.storage){try{const r=await window.storage.get(k);return r?r.value:null}catch(e){}}
+    try{return localStorage.getItem(k)}catch(e){return null} },
+  async set(k,v){ if(window.storage){try{await window.storage.set(k,v);return true}catch(e){}}
+    try{localStorage.setItem(k,v);return true}catch(e){return false} }
+};
+
+/* ══ 2 · движок правил ══ */
+const LEVELS={ok:{label:"Можна",cls:"ok"},pack:{label:"Пакування",cls:"warn"},limit:{label:"Є норма",cls:"warn"},
+  doc:{label:"Документи",cls:"doc"},stop:{label:"Не можна",cls:"stop"}};
+const WHERE={hand:"тільки ручна поклажа",hold:"тільки багаж",any:"будь-де"};
+
+const RULES=[
+{id:"weapon",label:"Зброя, піротехніка",level:"stop",where:"any",
+ kw:["зброя","зброю","пістолет","рушниц","набої","патрон","глушник","газовий балончик","перцев","електрошокер","петард","феєрверк","салют","gun","ammo","taser","pepper spray","firework"],
+ notes:["Через кордон не їде без окремих дозволів — включно з газовими балончиками, шокерами й піротехнікою.","Навіть сувенірні гільзи на скані читаються як частини зброї."]},
+{id:"tactical",label:"Тактичне, оптика",level:"doc",where:"hold",
+ kw:["тепловізор","приціл","коліматор","нічного бачення","пнб","бронежилет","плитоносц","плитоноск","шолом","кевлар","балістичн","thermal","nvg","plate carrier","ballistic"],
+ notes:["Подвійного призначення: зі США потрібен експортний дозвіл, в Україні — письмове декларування.","Питай продавця про export license ще до купівлі."]},
+{id:"drone",label:"Дрон",level:"doc",where:"hand",kw:["дрон","квадрокоптер","коптер","fpv","dji","mavic","drone"],
+ notes:["Апарат і акумулятори — тільки в ручну поклажу.","На кордоні декларуй письмово: дрони під посиленим контролем."]},
+{id:"powerbank",label:"Павербанк, акумулятори",level:"pack",where:"hand",
+ kw:["павербанк","повербанк","power bank","powerbank","акумулятор","зарядна станц","зарядну станц","power station","ecoflow","bluetti","jackery","літієв","li-ion","lifepo"],
+ notes:["Тільки ручна поклажа. У здану валізу літієві батареї не кладуть — це заборона авіакомпаній.","До 100 Вт·год — вільно. 100–160 Вт·год — з дозволом авіакомпанії, максимум дві. Понад 160 Вт·год не полетить узагалі.","Рахунок простий: (мА·год ÷ 1000) × вольтаж. 20000 мА·год ≈ 74 Вт·год — проходить.","На час воєнного стану генератори й зарядні станції ввозяться в Україну без мита — але авіаційні ліміти діють завжди."]},
+{id:"vape",label:"Вейпи",level:"doc",where:"hand",kw:["вейп","електронна сигарета","електронні сигарети","pod-систем","juul","elf bar","iqos","vape","картридж"],
+ notes:["Пристрій — у ручну поклажу, заряджати на борту заборонено.","В Україні діють обмеження на ароматизовані рідини — вези мінімум і тільки для себе."]},
+{id:"tobacco",label:"Тютюн",level:"limit",where:"hold",kw:["сигарет","цигарк","тютюн","сигар","cigarette","tobacco","cigar"],
+ notes:["Норма на дорослого: 200 сигарет, або 50 сигар, або 250 г тютюну — не частіше ніж раз на 24 години.","Тільки з 18 років, дитяча квота не переноситься.","Понад норму — акциз і мито, а приховане — уже контрабанда."]},
+{id:"alcohol",label:"Алкоголь",level:"limit",where:"hold",
+ kw:["вино","віскі","бурбон","горілк","ром ","джин ","джину","текіл","пиво","шампан","лікер","алкогол","коньяк","wine","whiskey","whisky","bourbon","beer","rum","tequila","liqueur"],
+ notes:["Норма на дорослого: 1 л міцного (понад 22%), 2 л вина, 5 л пива.","Здавай у багаж: у ручну поклажу пляшка не пройде через ліміт рідин у 100 мл.","Куплене в duty free після контролю можна нести в салоні — у запечатаному пакеті з чеком."]},
+{id:"perfume",label:"Парфуми",level:"limit",where:"hold",kw:["парфум","туалетна вода","одеколон","perfume","cologne","eau de","fragrance"],
+ notes:["Як особисті речі проходять 100 мл парфумів або 500 мл туалетної води — решта рахується у грошовий ліміт.","У багажі: до 500 мл на флакон і до 2 л сумарно — спирт вважається займистим.","У ручну поклажу — лише до 100 мл."]},
+{id:"aerosol",label:"Аерозолі",level:"pack",where:"hold",kw:["аерозол","дезодорант","лак для волосся","суха шампун","спрей","hairspray","dry shampoo","aerosol"],
+ notes:["Балончики — у багаж, із ковпачком: до 500 мл кожен, до 2 л разом.","У ручну поклажу — тільки до 100 мл."]},
+{id:"cosmetics",label:"Косметика",level:"pack",where:"any",
+ kw:["косметик","крем","шампун","бальзам","сироватк","тонік","помад","туш","маск","догляд","skincare","serum","lotion","makeup","moisturizer","cerave","sunscreen"],
+ notes:["У ручну поклажу — до 100 мл у флаконі, все в одному літровому прозорому пакеті.","Більші банки — у багаж і в пакет: тиск у літаку любить видавлювати кришки."]},
+{id:"medicine",label:"Ліки",level:"doc",where:"hand",kw:["ліки","таблетк","антибіотик","знеболюв","сироп від","мазь","інгалятор","medicine","pills","ibuprofen","tylenol","advil","antibiotic"],
+ notes:["До 5 упаковок кожного найменування на людину.","Вези в оригінальних упаковках з інструкцією; рецептурні — з рецептом, бажано з перекладом англійською.","Снодійне й усе з кодеїном без документів краще не брати."]},
+{id:"supplement",label:"Вітаміни, добавки",level:"limit",where:"any",
+ kw:["вітамін","бад","добавк","протеїн","креатин","омега","колаген","vitamin","supplement","protein","collagen","magnesium","melatonin","мелатонін"],
+ notes:["Тільки в заводській упаковці й у кількості «для себе», не ящиками.","Мелатонін у ЄС подекуди рецептурний — тримай чек."]},
+{id:"food_animal",label:"М'ясо, молочка, риба",level:"stop",where:"hold",
+ kw:["м'ясо","мясо","ковбас","хамон","прошут","сало","сир ","сиру","бринз","молоко","масло вершк","риба","риби","рибн","філе лосос","ікра","ікри","jerky","meat","cheese","sausage","salami","bacon","milk"],
+ notes:["Продукти тваринного походження з-поза ЄС не пропускають — вилучають навіть відкриту пачку.","В Україну — тільки з ветеринарними документами, чого в подарунку не буває.","Виняток — готові кондитерські вироби й шоколад з молоком у заводській упаковці."]},
+{id:"food",label:"Солодощі, кава, снеки",level:"limit",where:"any",
+ kw:["шоколад","цукерк","печив","кава","кави","кавов","чай ","чаю","снек","горіх","спеці","мед ","меду","сироп","арахісов","батончик","candy","chocolate","coffee","tea","snack","honey","syrup","peanut butter","oreo","reese"],
+ notes:["Продукти для себе — на суму до €200 і в заводській упаковці.","Шоколад, печиво, кава, чай, горіхи їдуть спокійно навіть через ЄС.","Мед — до 2 кг; свіжі фрукти й овочі краще не брати."]},
+{id:"knife",label:"Ножі, гострі предмети",level:"pack",where:"hold",
+ kw:["ніж ","ножик","ножі ","ножів","мультитул","ножиц","бритв","лезо","штопор","knife","multitool","leatherman","razor","scissors","opinel","victorinox"],
+ notes:["Тільки у зданий багаж — у ручній поклажі заберуть навіть подарунковий набір.","Загорни лезо й поклади всередину валізи."]},
+{id:"tools",label:"Інструменти",level:"pack",where:"hold",kw:["інструмент","дриль","шурупокрут","викрутк","молоток","ключ гайков","tool kit","drill","dewalt","milwaukee","makita"],
+ notes:["Усе довше 6 см — у багаж.","Знімні акумулятори витягни й перекладай у ручну поклажу."]},
+{id:"electronics",label:"Електроніка",level:"limit",where:"hand",
+ kw:["телефон","айфон","iphone","ноутбук","macbook","планшет","ipad","навушник","airpods","годинник","apple watch","консол","playstation","xbox","switch","камер","фотоапарат","gopro","kindle","зубна щітк","sonicare","oral-b","dyson","колонк","монітор","клавіатур","мишк"],
+ notes:["Техніка в упаковці рахується як товар і з'їдає грошовий ліміт — зберігай чеки.","Пристрої з батареєю бери в салон; у багажі вони мають бути вимкнені повністю.","Перевір живлення: у США 110 В і свій тип вилки. Треба блок на 100–240 В, інакше подарунок не ввімкнеться."]},
+{id:"jewelry",label:"Прикраси",level:"limit",where:"hand",kw:["прикрас","каблучк","обручк","сережк","ланцюж","кулон","браслет","срібл","золот","jewelry","ring","necklace","bracelet","earrings"],
+ notes:["Нові прикраси в коробочці — це товар, вони входять у ліміт вартості.","Вези в ручній поклажі й тримай чек: так простіше пояснити вартість."]},
+{id:"plants",label:"Рослини, насіння",level:"doc",where:"hold",kw:["рослин","насінн","саджанц","квіт","цибулин","seeds","plant","bulbs","flower"],
+ notes:["Потрібен фітосанітарний сертифікат — без нього вилучають і в ЄС, і в Україні.","Ґрунт і живці не пропускають узагалі."]},
+{id:"pet",label:"Для тварин",level:"limit",where:"hold",kw:["корм","для собак","для котів","ласощі для","pet food","dog treats","cat treats"],
+ notes:["Корм із м'ясом чи молоком — продукт тваринного походження, через ЄС не пропускають.","Нашийники, іграшки, миски й переноски проблем не мають."]},
+{id:"money",label:"Гроші, сертифікати",level:"limit",where:"hand",kw:["подарунков карт","подарункова карт","gift card","готівк","конверт з грош","cash","сертифікат"],
+ notes:["Готівка до €10 000 на людину — без письмової декларації; більше — з документами про походження.","Подарункові карти американських магазинів в Україні здебільшого не працюють — перевір доставку в Україну."]},
+{id:"toys",label:"Іграшки",level:"ok",where:"any",kw:["іграшк","лего","lego","лялька","конструктор","плюшев","м'яка іграшка","toy","plush","barbie","hot wheels"],
+ notes:["Їдуть вільно. Якщо всередині батарейки — краще в ручну поклажу.","Реалістичні копії зброї в салон не бери: на скані вони як справжні."]},
+{id:"clothes",label:"Одяг, взуття",level:"ok",where:"any",
+ kw:["одяг","футболк","худі","світшот","светр","куртк","шкарпет","білизн","кросівк","взутт","сумк","рюкзак","шапк","шарф","рукавиц","джинс","сукн","hoodie","sneakers","shoes","jacket","backpack","socks"],
+ notes:["Проходить без питань. Речі зі слідами носіння взагалі не входять у ліміт вартості.","Десять однакових пар кросівок — це вже товар на продаж, тримай чеки."]},
+{id:"books",label:"Книги, ігри",level:"ok",where:"any",kw:["книг","блокнот","ручк","олівц","настільна гра","пазл","вініл","платівк","постер","book","notebook","board game","puzzle","vinyl"],
+ notes:["Їдуть вільно, обмежує тільки вага валізи.","Антикваріат старший за 50 років — уже культурна цінність, потрібен дозвіл."]},
+{id:"sport",label:"Спорт",level:"ok",where:"any",kw:["м'яч","гантел","килимок","йог","велосипед","ролик","скейт","намет","спальник","sport","yoga mat","dumbbell","bike"],
+ notes:["Спорядження для однієї особи — це особисті речі, у ліміт не входить.","Газові балони й пальники для туризму — окремі заборони, перевіряй кожен."]},
+{id:"baby",label:"Дитяче",level:"ok",where:"any",kw:["дитяч","памперс","підгузк","суміш","пляшечк","візоч","baby","diapers","formula","stroller"],
+ notes:["Дитяча суміш і харчування дозволені навіть у ЄС — у заводській упаковці.","Візок і автокрісло більшість авіакомпаній везе безкоштовно, але зареєструй заздалегідь."]},
+{id:"other",label:"Інше",level:"limit",where:"any",kw:[],
+ notes:["Рахується у грошовий ліміт, якщо це нова річ в упаковці.","Якщо не впевнений — обери категорію вручну або зазирни в довідник правил."]}
+];
+const BY_ID=Object.fromEntries(RULES.map(r=>[r.id,r]));
+
+const COMPLEMENTS={
+  powerbank:["Кабель USB-C","Перехідник на євровилку","Чохол для павербанка"],
+  electronics:["Перехідник на євровилку","Кабель для зарядки","Чохол або захисне скло"],
+  drone:["Запасні пропелери","Кейс для перенесення","Карта пам'яті"],
+  clothes:["Подарунковий пакет","Шкарпетки в пару","Листівка"],
+  jewelry:["Коробочка для прикрас","Листівка","Серветка для полірування"],
+  perfume:["Мініатюра-атомайзер","Косметичка"], cosmetics:["Косметичка","Набір мініатюр у дорогу"],
+  alcohol:["Антиударний чохол для пляшки","Штопор"], food:["Чашка","Подарунковий пакет","Плитка шоколаду на додачу"],
+  knife:["Точилка","Чохол на лезо"], tools:["Набір біт","Рукавиці"], books:["Закладка","Листівка"],
+  toys:["Батарейки AA","Подарунковий пакет"], baby:["Вологі серветки","М'яка іграшка"],
+  sport:["Пляшка для води","Спортивна сумка"], supplement:["Органайзер для таблеток"], medicine:["Дорожня аптечка"],
+  pet:["Іграшка для тварини","Нашийник"], money:["Листівка","Конверт"], plants:["Горщик","Добриво"],
+  vape:["Запасні картриджі"], tobacco:["Запальничка"], food_animal:[],tactical:[],weapon:[],
+  other:["Листівка","Подарунковий пакет"]
+};
+
+/* інтереси людини → ідеї подарунків */
+const INTERESTS=[
+ {kw:["кава","coffee","еспресо"],ideas:["Зерна спешелті-кави","Термокружка","Ручна кавомолка"]},
+ {kw:["чай","tea","матча"],ideas:["Набір чаю","Скляний заварник","Матча-вінчик"]},
+ {kw:["книг","читан","book"],ideas:["Книга улюбленого автора","Лампа для читання","Закладка"]},
+ {kw:["біг","спорт","зал","фітнес","run","gym"],ideas:["Бігові шкарпетки","Пляшка для води","Фітнес-резинки"]},
+ {kw:["йог","медитац"],ideas:["Килимок для йоги","Блок для йоги","Ароматичні свічки"]},
+ {kw:["готу","кулінар","кухн","cook"],ideas:["Набір спецій","Дошка з дерева","Гострий ніж"]},
+ {kw:["подорож","travel","мандр"],ideas:["Дорожній органайзер","Багажна бирка","Косметичка в дорогу"]},
+ {kw:["музик","гітар","вініл","music"],ideas:["Вінілова платівка","Навушники","Медіатори"]},
+ {kw:["ігри","гейм","game","playstation","xbox"],ideas:["Гра для консолі","Килимок для миші","Геймпад"]},
+ {kw:["фото","камер","photo"],ideas:["Карта пам'яті","Ремінь для камери","Фотоальбом"]},
+ {kw:["догляд","косметик","skincare","б'юті"],ideas:["Набір догляду","Парфуми","Масажний ролер"]},
+ {kw:["рукоділ","вишив","в'яза","craft"],ideas:["Набір для вишивання","Пряжа","Органайзер для ниток"]},
+ {kw:["кіно","серіал","film"],ideas:["Постер","Підписка на стримінг","Попкорн-набір"]},
+ {kw:["сад","квіт","росли","plant"],ideas:["Насіння","Садові рукавиці","Керамічний горщик"]},
+ {kw:["авто","машин","car"],ideas:["Тримач для телефона","Набір для догляду за салоном","Компресор"]},
+ {kw:["техн","гаджет","tech"],ideas:["Павербанк","Бездротова зарядка","Розумна розетка"]},
+ {kw:["вино","віскі","бар","wine"],ideas:["Келихи","Камені для віскі","Штопор"]},
+ {kw:["тварин","кіт","кот","пес","соба","dog","cat"],ideas:["Іграшка для тварини","Ласощі","Нашийник"]},
+ {kw:["дім","затиш","інтер'єр","home"],ideas:["Ароматична свічка","Плед","Дифузор"]},
+ {kw:["діт","малюк","kid"],ideas:["Конструктор","Книжка-картинка","Розвивальна гра"]},
+ {kw:["риболов","рибал","похід","туризм","camp"],ideas:["Термос","Ліхтарик","Складаний стілець"]},
+ {kw:["мистецтв","малю","art"],ideas:["Набір скетч-маркерів","Скетчбук","Альбом художника"]}
+];
+
+function detect(text){
+  const t=" "+(text||"").toLowerCase().replace(/[’'`]/g,"'")+" ";
+  for(const r of RULES) for(const k of r.kw) if(t.includes(k)) return r.id;
+  return "other";
+}
+const catOf=g=>g.cat&&g.cat!=="auto"?g.cat:detect(g.title);
+
+function verdict(gift,ctx){
+  const id=catOf(gift), rule=BY_ID[id]||BY_ID.other;
+  let level=rule.level, where=rule.where;
+  const notes=rule.notes.slice();
+  if(ctx.mode==="land"){
+    if(["powerbank","drone","vape"].includes(id)){level="ok";where="any";notes.unshift("Наземом обмеження за Вт·год не діють — вони тільки для літака.");}
+    if(["knife","tools","aerosol"].includes(id)){level="ok";where="any";notes.unshift("Наземом гострі предмети й балончики їдуть без авіаційних обмежень.");}
+    if(id==="tobacco") notes.push("На виїзді з ЄС наземом дозволено вивозити лише 40 сигарет.");
+    if(["perfume","alcohol"].includes(id)) notes.push("Наземний перетин: сумарний ліміт нижчий — €500 і 50 кг.");
+  }
+  if(ctx.eu&&["food_animal","pet"].includes(id)) notes.unshift("Ти їдеш через ЄС — саме там це вилучають найчастіше, ще до українського кордону.");
+  if(!ctx.eu&&id==="food_animal"){level="doc";notes.unshift("Без транзиту через ЄС питання вирішує український ветконтроль — але без документів усе одно розвернуть.");}
+  return {id,rule,level,where,notes,meta:LEVELS[level]};
+}
+
+/* ══ 3 · дані ══ */
+const STATUS={idea:{label:"Ідея",mark:"",done:false},ordered:{label:"Замовлено",mark:"↓",done:false},
+  bought:{label:"Куплено",mark:"✓",done:true},packed:{label:"Запаковано",mark:"▪",done:true},
+  given:{label:"Подаровано",mark:"★",done:true}};
+const CYCLE=Object.keys(STATUS);
+const NOBODY="Без адресата";
+
+let db={lists:[],ui:{}};
+let route={name:"home"};
+
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function plural(n,a,b,c){const x=n%10,y=n%100;if(x===1&&y!==11)return a;if(x>=2&&x<=4&&(y<10||y>=20))return b;return c;}
+const fmtDate=s=>{ if(!s) return ""; const d=new Date(s); if(isNaN(d)) return "";
+  return d.toLocaleDateString("uk-UA",{day:"numeric",month:"long",year:"numeric"}); };
+
+const getList=id=>db.lists.find(l=>l.id===id);
+const curList=()=>getList(route.listId)||db.lists[0];
+const getGift=(l,id)=>l&&l.gifts.find(g=>g.id===id);
+const limitEur=l=>l.ctx.mode==="air"?1000:500;
+const personsOf=l=>[...new Set(l.gifts.map(g=>g.person))];
+
+function newList(name,kind,date){
+  const l={id:uid(),name:name||"Новий список",kind:kind||"gift",date:date||"",created:Date.now(),
+    ctx:{mode:"air",eu:true,rate:0.92},gifts:[],people:{}};
+  db.lists.unshift(l); return l;
+}
+async function persist(){ await store.set(KEY,JSON.stringify(db)); }
+async function restore(){
+  const raw=await store.get(KEY);
+  if(raw){ try{const d=JSON.parse(raw); if(Array.isArray(d.lists)){db=d;return;} }catch(e){} }
+  const old=await store.get(OLD2)||await store.get(OLD1);
+  if(old){ try{
+    const d=JSON.parse(old);
+    if(Array.isArray(d.gifts)&&d.gifts.length){
+      const l=newList("Мій список","gift","");
+      l.gifts=d.gifts; if(d.ctx) Object.assign(l.ctx,d.ctx);
+    }
+  }catch(e){} }
+}
+
+/* ══ 4 · превʼю товару ══ */
+const looksLikeUrl=s=>/^https?:\/\/\S+$/i.test((s||"").trim());
+async function fetchPreview(url){
+  try{const r=await fetch("/api/preview?url="+encodeURIComponent(url));
+    if(r.ok){const d=await r.json(); if(d&&(d.image||d.title)) return d;}}catch(e){}
+  try{const r=await fetch("https://api.microlink.io/?url="+encodeURIComponent(url));
+    if(r.ok){const d=await r.json(); if(d.status==="success") return {title:d.data.title,image:d.data.image&&d.data.image.url};}}catch(e){}
+  try{const h=new URL(url).hostname.replace(/^www\./,"");
+    return {title:h,image:"https://www.google.com/s2/favicons?domain="+h+"&sz=128",logo:true};}catch(e){return {}}
+}
+async function attachPreview(listId,giftId,url){
+  const g=getGift(getList(listId),giftId); if(!g) return;
+  g.loading=true; render();
+  const p=await fetchPreview(url);
+  const cur=getGift(getList(listId),giftId); if(!cur) return;
+  cur.loading=false;
+  if(p.image){cur.img=p.image;cur.logo=!!p.logo;}
+  if(p.title&&(!cur.title||looksLikeUrl(cur.title))) cur.title=p.title.slice(0,90);
+  render(); persist();
+}
+function thumbHTML(g,size){
+  const cls="thumb"+(size?" thumb--"+size:"")+(g.loading?" is-loading":"");
+  if(g.img) return `<div class="${cls}"><img src="${esc(g.img)}" alt="" loading="lazy" class="${g.logo?"is-logo":""}" onerror="this.remove()"></div>`;
+  return `<div class="${cls}"><span>${esc((BY_ID[catOf(g)]||BY_ID.other).label[0])}</span></div>`;
+}
+function suggestFor(l,g){
+  const mine=l.gifts.filter(x=>x.person.toLowerCase()===g.person.toLowerCase()).map(x=>x.title.toLowerCase());
+  const has=t=>mine.some(m=>m.includes(t.toLowerCase().split(" ")[0]));
+  return (COMPLEMENTS[catOf(g)]||[]).filter(t=>!has(t)).slice(0,3);
+}
+function ideasFor(l,person){
+  const p=l.people[person]||{interests:[]};
+  const owned=l.gifts.filter(g=>g.person===person).map(g=>g.title.toLowerCase());
+  const out=[];
+  for(const tag of p.interests||[]){
+    const t=tag.toLowerCase();
+    const hit=INTERESTS.find(i=>i.kw.some(k=>t.includes(k)));
+    (hit?hit.ideas:[]).forEach(idea=>{
+      if(!out.some(o=>o.idea===idea)&&!owned.some(o=>o.includes(idea.toLowerCase().split(" ")[0])))
+        out.push({idea,tag});
+    });
+  }
+  return out.slice(0,6);
+}
+
+/* ══ 5 · роутинг ══ */
+function readHash(){
+  const p=decodeURIComponent(location.hash.replace(/^#\/?/,"")).split("/");
+  if(p[0]==="l"&&p[1]) return {name:"list",listId:p[1]};
+  if(p[0]==="g"&&p[2]) return {name:"gift",listId:p[1],giftId:p[2]};
+  if(p[0]==="p"&&p[2]!==undefined) return {name:"person",listId:p[1],person:p[2]};
+  if(p[0]==="ppl"&&p[1]) return {name:"people",listId:p[1]};
+  return {name:"home"};
+}
+function go(hash){
+  const h=hash?"#/"+hash:"#/";
+  if(location.hash===h) applyRoute(); else location.hash=h;
+}
+function applyRoute(){
+  route=readHash();
+  if(route.listId&&!getList(route.listId)) route={name:"home"};
+  if(route.name==="gift"&&!getGift(getList(route.listId),route.giftId)) route={name:"list",listId:route.listId};
+  render(); window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",applyRoute);
+
+/* ══ 6 · шапка ══ */
+function renderBar(){
+  const l=route.listId?getList(route.listId):null;
+  let left,tabs="";
+  if(route.name==="home"){
+    left=`<button class="brand" data-nav=""><i></i><span>Кому що везу</span></button>`;
+  } else if(route.name==="list"||route.name==="people"){
+    left=`<button class="back" data-nav=""><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M10 3.5L5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Усі списки</span></button>
+      <div class="bar__title"><b>${esc(l.name)}</b><span>${l.kind==="self"?"Список для себе":"Подарунки іншим"}${l.date?" · "+fmtDate(l.date):""}</span></div>`;
+  } else if(route.name==="gift"){
+    const g=getGift(l,route.giftId);
+    left=`<button class="back" data-nav="l/${l.id}"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M10 3.5L5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${esc(l.name)}</span></button>
+      <div class="bar__title"><b>${esc(g.title)}</b><span>для ${esc(g.person)}</span></div>`;
+  } else {
+    left=`<button class="back" data-nav="ppl/${l.id}"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M10 3.5L5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Люди</span></button>
+      <div class="bar__title"><b>${esc(route.person)}</b><span>${esc(l.name)}</span></div>`;
+  }
+
+  let acts;
+  if(route.name==="home"){
+    acts=`<button class="btn btn--ghost btn--sm" data-act="import">Імпортувати список</button>
+          <button class="btn btn--sm" data-act="new-list"><span>Створити список</span></button>`;
+  } else if(route.name==="gift"){
+    acts=`<button class="btn btn--ghost btn--sm" data-nav="l/${l.id}">До списку</button>
+          <button class="icon-btn" data-act="gift-menu" data-id="${route.giftId}" aria-label="Ще"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><circle cx="9" cy="4" r="1.5"/><circle cx="9" cy="9" r="1.5"/><circle cx="9" cy="14" r="1.5"/></svg></button>`;
+  } else {
+    acts=`<button class="btn btn--sm" data-nav="">+ <span>Подарунок</span></button>
+          <button class="icon-btn" data-act="more" aria-label="Ще"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><circle cx="9" cy="4" r="1.5"/><circle cx="9" cy="9" r="1.5"/><circle cx="9" cy="14" r="1.5"/></svg></button>`;
+  }
+  if(l&&route.name!=="home"){
+    tabs=`<div class="tabs">
+      <button class="tab" data-nav="l/${l.id}" ${route.name==="list"?'aria-current="page"':""}>Список</button>
+      ${l.kind==="gift"?`<button class="tab" data-nav="ppl/${l.id}" ${route.name==="people"||route.name==="person"?'aria-current="page"':""}>Люди</button>`:""}
+      <button class="tab" data-act="route">Маршрут <b>${l.ctx.mode==="air"?"літак":"наземом"} · ${l.ctx.eu?"ЄС":"напряму"}</b></button>
+      <button class="tab" data-act="rules">Правила</button>
+    </div>`;
+  }
+  $("#barIn").innerHTML=left+`<div class="bar__acts">${acts}</div>`;
+  $("#barTabs").innerHTML=tabs;
+
+  const meter=$("#meter");
+  if(!l){ meter.className="meter"; $("#meterFill").style.width="0"; return; }
+  const eur=totalEur(l), lim=limitEur(l), pct=Math.min(100,eur/lim*100);
+  meter.className="meter"+(eur>lim?" is-over":pct>75?" is-near":"");
+  $("#meterFill").style.width=(eur>lim?100:pct)+"%";
+}
+const totalEur=l=>l.gifts.filter(g=>g.status!=="given").reduce((s,g)=>s+(Number(g.price)||0),0)*(Number(l.ctx.rate)||0.92);
+const totalKg=l=>l.gifts.filter(g=>g.status!=="given").reduce((s,g)=>s+(Number(g.weight)||0),0);
+
+/* ══ 7 · рендер ══ */
+function render(){
+  renderBar();
+  const s=$("#screen");
+  if(route.name==="home") s.innerHTML=homeHTML();
+  else if(route.name==="list") s.innerHTML=listHTML(getList(route.listId));
+  else if(route.name==="gift") s.innerHTML=giftHTML(getList(route.listId),getGift(getList(route.listId),route.giftId));
+  else if(route.name==="people") s.innerHTML=peopleHTML(getList(route.listId));
+  else s.innerHTML=personHTML(getList(route.listId),route.person);
+  wire();
+}
+
+/* --- головна --- */
+function homeHTML(){
+  const cards=db.lists.map(l=>{
+    const done=l.gifts.filter(g=>STATUS[g.status].done).length;
+    const pct=l.gifts.length?done/l.gifts.length*100:0;
+    return `<button class="card" data-nav="l/${l.id}" data-ctx="list" data-id="${l.id}">
+      <div class="card__top"><h3>${esc(l.name)}</h3><span class="kind">${l.kind==="self"?"для себе":"подарунки"}</span></div>
+      <div class="card__stat">
+        <span>${l.gifts.length} ${plural(l.gifts.length,"позиція","позиції","позицій")}</span>
+        ${l.kind==="gift"?`<span>${personsOf(l).length} ${plural(personsOf(l).length,"людина","людей","людей")}</span>`:""}
+        ${l.date?`<span>${esc(fmtDate(l.date))}</span>`:""}
+      </div>
+      <div class="card__bar"><i style="width:${pct}%"></i></div>
+      <div class="card__stat"><span>${done} з ${l.gifts.length} куплено</span><span style="margin-left:auto">€${Math.round(totalEur(l))} з €${limitEur(l)}</span></div>
+    </button>`;
+  }).join("");
+
+  const target=db.lists.length>1
+    ? `<div class="field__to">у список
+        <select id="targetList">${db.lists.map(l=>`<option value="${l.id}"${l.id===(db.ui.last||db.lists[0].id)?" selected":""}>${esc(l.name)}</option>`).join("")}</select>
+       </div>` : "";
+
+  return `<div class="wide home">
+    <h1>Що ти комусь везеш?</h1>
+    <div class="compose">
+      <div class="field" id="field">
+        <input id="quick" autocomplete="off" spellcheck="false" placeholder="Павербанк для тата" aria-label="Що і кому ти даруєш">
+        ${target}
+        <button class="go" id="quickGo" aria-label="Додати"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <p class="hint" id="quickHint">Пиши <b>«що для кого»</b> — або встав посилання на товар, і я підтягну назву з фото.</p>
+      <div id="ask"></div>
+    </div>
+    <section class="lists">
+      <div class="lists__head"><h2 style="font-size:19px;font-weight:600;letter-spacing:-.02em">Списки</h2>
+        <span class="label">${db.lists.length} ${plural(db.lists.length,"список","списки","списків")}</span></div>
+      <div class="cards">${cards}
+        <button class="card card--add" data-act="new-list"><b style="font-size:22px;font-weight:400">+</b>Створити список</button>
+      </div>
+    </section>
+  </div>`;
+}
+
+/* --- список --- */
+function listHTML(l){
+  const rows=l.gifts.map(g=>({g,v:verdict(g,l.ctx)}));
+  const eur=totalEur(l), lim=limitEur(l), kg=totalKg(l);
+  const done=rows.filter(r=>STATUS[r.g.status].done).length;
+  const ui=db.ui, q=(ui.q||"").trim().toLowerCase(), f=ui.filter||"all";
+  const counts={all:rows.length,todo:rows.filter(r=>!STATUS[r.g.status].done).length,flag:rows.filter(r=>r.v.level!=="ok").length};
+  const shown=rows.filter(({g,v})=>{
+    if(f==="todo"&&STATUS[g.status].done) return false;
+    if(f==="flag"&&v.level==="ok") return false;
+    if(q&&!(g.person+" "+g.title+" "+(g.note||"")+" "+v.rule.label).toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  let body;
+  if(!rows.length) body=`<div class="empty"><p>У списку ще нічого немає. Додай першу позицію — і сторінка одразу скаже, чи проїде вона кордон.</p>
+    <button class="btn btn--ghost btn--sm" data-nav="">Додати подарунок</button></div>`;
+  else if(!shown.length) body=`<div class="empty"><p>За цим фільтром нічого немає.</p><button class="btn btn--ghost btn--sm" data-act="clear">Скинути</button></div>`;
+  else{
+    const groups=new Map();
+    for(const r of shown){const k=l.kind==="self"?"":r.g.person.trim();
+      if(!groups.has(k))groups.set(k,[]); groups.get(k).push(r);}
+    body=[...groups.entries()].map(([person,items])=>{
+      const d=items.filter(r=>STATUS[r.g.status].done).length;
+      const sum=items.reduce((s,r)=>s+(Number(r.g.price)||0),0);
+      const head=person?`<div class="group__head">
+          <h2 data-nav="p/${l.id}/${encodeURIComponent(person)}">${esc(person)}</h2>
+          <span class="label">${d}/${items.length}${sum?` · $${sum}`:""}</span></div>`:"";
+      return `<section class="group">${head}${items.map(({g,v})=>itemHTML(l,g,v)).join("")}</section>`;
+    }).join("");
+  }
+
+  return `<div class="wide page">
+    <div class="meter__row"><span><b>€${Math.round(eur)}</b> з €${lim} безмитного ліміту${l.ctx.mode==="land"?` · ${kg.toFixed(1).replace(/\.0$/,"")} з 50 кг`:""}</span>
+      <span>${eur>lim?`<span class="over">перевищення €${Math.round(eur-lim)} · мито 10% + ПДВ 20%</span>`:`${done} з ${rows.length} куплено`}</span></div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Пошук" aria-label="Пошук" value="${esc(ui.q||"")}">
+      ${[["all","Усі"],["todo","Не куплено"],["flag","З умовами"]].map(([k,t])=>
+        `<button class="chip" data-filter="${k}" aria-pressed="${f===k}">${t} <span class="num">${counts[k]}</span></button>`).join("")}
+    </div>${body}</div>`;
+}
+
+function itemHTML(l,g,v){
+  const st=STATUS[g.status];
+  return `<article class="item" data-nav="g/${l.id}/${g.id}" data-ctx="gift" data-id="${g.id}">
+    <button class="tick" data-act="cycle" data-id="${g.id}" data-s="${g.status}" aria-label="Статус: ${esc(st.label)}">${st.mark}</button>
+    ${thumbHTML(g)}
+    <div class="item__text">
+      <div class="item__title${st.done?" is-done":""}">${esc(g.title)}</div>
+      <div class="item__meta">
+        <span class="st st--${g.status}">${st.label}</span>
+        <span class="dot dot--${v.meta.cls}">${v.meta.label}</span>
+        <span>${esc(v.rule.label)}</span>
+        ${Number(g.weight)?`<span>${g.weight} кг</span>`:""}
+      </div>
+    </div>
+    ${Number(g.price)?`<div class="item__price">$${g.price}</div>`:""}
+    <button class="icon-btn" data-act="gift-menu" data-id="${g.id}" aria-label="Дії"><svg width="17" height="17" viewBox="0 0 18 18" fill="currentColor"><circle cx="9" cy="4" r="1.5"/><circle cx="9" cy="9" r="1.5"/><circle cx="9" cy="14" r="1.5"/></svg></button>
+    <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </article>`;
+}
+
+/* --- подарунок --- */
+function giftHTML(l,g){
+  const v=verdict(g,l.ctx), sug=suggestFor(l,g);
+  const i=l.gifts.indexOf(g), prev=l.gifts[i-1], next=l.gifts[i+1];
+  return `<div class="wide page"><article class="gift f" data-id="${g.id}">
+    <div>
+      <div class="gift__hero">${thumbHTML(g,"xl")}
+        <div class="gift__head">
+          <input class="title-input" id="gTitle" value="${esc(g.title)}" aria-label="Назва подарунка">
+          <p class="who">${l.kind==="gift"?`для <button data-nav="p/${l.id}/${encodeURIComponent(g.person)}">${esc(g.person)}</button>
+            <button data-act="rename-person">Змінити людину</button>`:`<span class="label">${esc(BY_ID[catOf(g)].label)}</span>`}</p>
+        </div>
+      </div>
+      <div class="statusbar">${CYCLE.map(k=>`<button data-act="set-status" data-v="${k}" aria-pressed="${g.status===k}">${STATUS[k].label}</button>`).join("")}</div>
+      <div class="fields">
+        <div><label for="gPrice">Ціна, $</label><input id="gPrice" type="number" min="0" step="1" inputmode="decimal" value="${g.price||""}"></div>
+        <div><label for="gWeight">Вага, кг</label><input id="gWeight" type="number" min="0" step="0.1" inputmode="decimal" value="${g.weight||""}"></div>
+        <div class="full"><label for="gCat">Категорія</label><select id="gCat">
+          <option value="auto"${g.cat==="auto"?" selected":""}>Автоматично — ${esc(BY_ID[detect(g.title)].label.toLowerCase())}</option>
+          ${RULES.map(r=>`<option value="${r.id}"${g.cat===r.id?" selected":""}>${esc(r.label)}</option>`).join("")}</select></div>
+        <div class="full"><label for="gUrl">Посилання на товар</label><input id="gUrl" type="url" inputmode="url" placeholder="https://" value="${esc(g.url||"")}"></div>
+        <div class="full"><label for="gNote">Нотатка</label><textarea id="gNote" placeholder="Розмір, колір, де брати">${esc(g.note||"")}</textarea></div>
+      </div>
+    </div>
+    <aside class="side">
+      <section class="verdict verdict--${v.meta.cls}">
+        <div class="verdict__head"><span class="dot dot--${v.meta.cls}">${v.meta.label}</span>
+          <span class="verdict__where">${esc(WHERE[v.where])}</span></div>
+        <ul>${v.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>
+      </section>
+      ${sug.length?`<div class="suggest"><span class="label">Часто беруть разом</span>
+        <div class="sug">${sug.map(s=>`<button data-act="add-sug" data-sug="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`:""}
+    </aside>
+    <div class="gift__foot">
+      ${prev?`<button class="btn btn--ghost btn--sm" data-nav="g/${l.id}/${prev.id}">← ${esc(prev.title.slice(0,22))}</button>`:""}
+      ${next?`<button class="btn btn--ghost btn--sm" data-nav="g/${l.id}/${next.id}">${esc(next.title.slice(0,22))} →</button>`:""}
+      ${g.url?`<a class="btn btn--ghost btn--sm" href="${esc(g.url)}" target="_blank" rel="noopener">Відкрити товар</a>`:""}
+      <button class="btn btn--sm btn--danger" data-act="del-gift" data-id="${g.id}">Видалити</button>
+    </div>
+  </article></div>`;
+}
+
+/* --- люди --- */
+function peopleHTML(l){
+  const names=personsOf(l);
+  if(!names.length) return `<div class="wide page"><div class="empty"><p>Тут з'являться люди, щойно ти додаси перший подарунок комусь.</p>
+    <button class="btn btn--ghost btn--sm" data-nav="">Додати подарунок</button></div></div>`;
+  return `<div class="wide page"><div class="plist" style="margin-top:26px">${names.map(n=>{
+    const gs=l.gifts.filter(g=>g.person===n), done=gs.filter(g=>STATUS[g.status].done).length;
+    const p=l.people[n]||{interests:[]};
+    return `<button class="pcard" data-nav="p/${l.id}/${encodeURIComponent(n)}">
+      <span class="avatar" style="width:44px;height:44px;font-size:17px">${esc(n[0]||"?")}</span>
+      <span style="min-width:0"><b>${esc(n)}</b>
+        <span>${gs.length} ${plural(gs.length,"подарунок","подарунки","подарунків")} · ${done} куплено${(p.interests||[]).length?` · ${p.interests.length} ${plural(p.interests.length,"інтерес","інтереси","інтересів")}`:""}</span></span>
+    </button>`;}).join("")}</div></div>`;
+}
+
+function personHTML(l,name){
+  const p=l.people[name]||{interests:[],note:""};
+  const gs=l.gifts.filter(g=>g.person===name);
+  const ideas=ideasFor(l,name);
+  return `<div class="wide page"><div class="person">
+    <div class="person__hero"><span class="avatar">${esc(name[0]||"?")}</span>
+      <div><h1>${esc(name)}</h1>
+        <p style="font-size:14px;color:var(--muted)">${gs.length} ${plural(gs.length,"подарунок","подарунки","подарунків")} у списку «${esc(l.name)}»</p></div>
+      <button class="btn btn--ghost btn--sm" data-act="rename-person-page" data-person="${esc(name)}" style="margin-left:auto">Перейменувати</button>
+    </div>
+    <div class="cols">
+      <div>
+        <span class="label">Інтереси — з них будуються підказки</span>
+        <div class="tagbox" id="tags">
+          ${(p.interests||[]).map(t=>`<span class="tag">${esc(t)}<button data-act="del-tag" data-tag="${esc(t)}" aria-label="Прибрати">×</button></span>`).join("")}
+          <input id="tagInput" placeholder="кава, книги, біг…" autocomplete="off">
+        </div>
+        <div style="margin-top:26px"><span class="label">Подарунки</span>
+          ${gs.length?gs.map(g=>itemHTML(l,g,verdict(g,l.ctx))).join(""):`<p style="font-size:14px;color:var(--muted);margin-top:10px">Поки нічого. Додай через поле на головній.</p>`}
+        </div>
+      </div>
+      <aside class="panel">
+        <h3>Ідеї за інтересами</h3>
+        ${ideas.length?`<div class="ideas">${ideas.map(o=>`<div class="idea"><b>${esc(o.idea)}</b>
+            <span class="label">${esc(o.tag)}</span>
+            <button class="icon-btn" data-act="add-idea" data-idea="${esc(o.idea)}" data-person="${esc(name)}" aria-label="Додати">+</button></div>`).join("")}</div>`
+          :`<p style="font-size:13.5px;color:var(--muted)">Додай інтереси ліворуч — і тут з'являться ідеї. Наприклад: кава, книги, риболовля, догляд.</p>`}
+        <button class="btn btn--ghost btn--sm" data-act="search-web" data-person="${esc(name)}" style="margin-top:14px;width:100%">Пошук ідей в інтернеті</button>
+      </aside>
+    </div>
+  </div></div>`;
+}
+
+/* ══ 8 · швидке додавання ══ */
+function parseQuick(raw){
+  let text=raw.trim(),url=null;
+  const m=text.match(/https?:\/\/\S+/i);
+  if(m){url=m[0];text=text.replace(m[0],"").trim();}
+  let person=null,title=text;
+  const forM=text.match(/\s(?:для|for)\s+([^,—:]{1,40})$/i);
+  if(forM){person=forM[1].trim();title=text.slice(0,forM.index).trim();}
+  else{const sep=text.match(/^(.{1,40}?)\s*[—–:>|]\s*(.+)$/); if(sep){person=sep[1].trim();title=sep[2].trim();}}
+  if(!title&&url) title=url;
+  return {person,title,url};
+}
+function targetList(){
+  const sel=$("#targetList");
+  const id=sel?sel.value:(db.ui.last||(db.lists[0]&&db.lists[0].id));
+  return getList(id)||db.lists[0]||newList("Мій список","gift","");
+}
+function addGift(l,person,title,url){
+  const g={id:uid(),person:(person||NOBODY).trim(),title:title.trim(),cat:"auto",price:0,weight:0,
+    status:"idea",note:"",url:url||"",img:"",logo:false};
+  l.gifts.unshift(g); db.ui.last=l.id; persist();
+  if(g.url) attachPreview(l.id,g.id,g.url);
+  return g;
+}
+function submitQuick(){
+  const q=$("#quick"); if(!q) return;
+  const raw=q.value.trim(); if(!raw) return;
+  const item=parseQuick(raw); if(!item.title) return;
+  const l=targetList();
+  if(l.kind==="self"||item.person){
+    addGift(l,l.kind==="self"?NOBODY:item.person,item.title,item.url);
+    toast(`Додано в «${l.name}»`,"Відкрити",()=>go("l/"+l.id));
+    render();
+    return;
+  }
+  renderAsk(item,l);
+}
+function renderAsk(item,l){
+  const names=personsOf(l).filter(n=>n!==NOBODY).slice(0,6);
+  $("#ask").innerHTML=`<div class="ask">
+    <svg class="ask__arrow" width="20" height="24" viewBox="0 0 20 24" fill="none" aria-hidden="true"><path d="M10 2v18M4 14.5l6 6 6-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="ask__box">
+      <span class="label">Кому це — «${esc(item.title.slice(0,46))}»?</span>
+      ${names.map(n=>`<button class="pill" data-person="${esc(n)}">${esc(n)}</button>`).join("")}
+      <input class="ask__new" id="askInput" placeholder="${names.length?"Нове ім'я + Enter":"Ім'я людини + Enter"}" autocomplete="off">
+      <button class="pill" data-person="${NOBODY}">Без адресата</button>
+    </div></div>`;
+  const inp=$("#askInput"); inp.focus();
+  const done=name=>{
+    addGift(l,name,item.title,item.url);
+    toast(`Додано в «${l.name}»`,"Відкрити",()=>go("l/"+l.id));
+    render();
+  };
+  inp.addEventListener("keydown",e=>{
+    if(e.key==="Enter"&&inp.value.trim()) done(inp.value.trim());
+    if(e.key==="Escape"){$("#ask").innerHTML="";$("#quick").focus();}
+  });
+  $("#ask").querySelectorAll("[data-person]").forEach(b=>b.addEventListener("click",()=>done(b.dataset.person)));
+}
+
+/* ══ 9 · прив'язка подій після рендера ══ */
+let saveTimer;
+function wire(){
+  const q=$("#quick");
+  if(q){
+    q.addEventListener("input",()=>{
+      $("#field").classList.toggle("is-filled",!!q.value.trim());
+      const raw=q.value.trim(), hint=$("#quickHint");
+      if(!raw){hint.innerHTML='Пиши <b>«що для кого»</b> — або встав посилання на товар, і я підтягну назву з фото.';return;}
+      if(looksLikeUrl(raw)){hint.innerHTML="Посилання — <b>візьму назву й фото зі сторінки</b>";return;}
+      const p=parseQuick(raw), cat=BY_ID[detect(p.title)];
+      hint.innerHTML=p.person?`<b>${esc(p.title)}</b> для <b>${esc(p.person)}</b> · ${esc(cat.label.toLowerCase())}`
+        :`Схоже на <b>${esc(cat.label.toLowerCase())}</b> · Enter — і скажеш, кому`;
+    });
+    q.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submitQuick();}});
+    $("#quickGo").addEventListener("click",submitQuick);
+    q.focus();
+  }
+  const search=$("#q");
+  if(search) search.addEventListener("input",e=>{
+    db.ui.q=e.target.value; render();
+    const el=$("#q"); el.focus(); el.setSelectionRange(el.value.length,el.value.length);
+  });
+  const tagInput=$("#tagInput");
+  if(tagInput) tagInput.addEventListener("keydown",e=>{
+    if(e.key!=="Enter"||!tagInput.value.trim()) return;
+    const l=curList(), name=route.person;
+    l.people[name]=l.people[name]||{interests:[],note:""};
+    const t=tagInput.value.trim();
+    if(!l.people[name].interests.includes(t)) l.people[name].interests.push(t);
+    persist(); render(); setTimeout(()=>$("#tagInput")&&$("#tagInput").focus(),0);
+  });
+  if(route.name==="gift") wireGift();
+}
+function wireGift(){
+  const l=curList(), g=getGift(l,route.giftId); if(!g) return;
+  const soft=()=>{clearTimeout(saveTimer);saveTimer=setTimeout(persist,400);};
+  const bind=(sel,prop,cast)=>{const el=$(sel); if(!el) return;
+    el.addEventListener("input",()=>{g[prop]=cast?cast(el.value):el.value;soft();});
+    el.addEventListener("change",()=>{g[prop]=cast?cast(el.value):el.value;persist();render();});};
+  bind("#gTitle","title"); bind("#gPrice","price",v=>Number(v)||0);
+  bind("#gWeight","weight",v=>Number(v)||0); bind("#gNote","note");
+  $("#gCat").addEventListener("change",e=>{g.cat=e.target.value;persist();render();});
+  const url=$("#gUrl");
+  url.addEventListener("change",()=>{
+    const val=url.value.trim(); if(val===(g.url||"")) return;
+    g.url=val; persist();
+    if(val) attachPreview(l.id,g.id,val); else{g.img="";render();}
+  });
+}
+
+/* ══ 10 · навігація й дії ══ */
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-act],[data-sug],a[href],input,select,textarea")) return;
+  const n=e.target.closest("[data-nav]"); if(!n) return;
+  go(n.dataset.nav);
+});
+
+/* контекстне меню */
+const menu=$("#menu");
+function openMenu(x,y,items){
+  menu.innerHTML=items.map(it=>it==="-"?"<hr>":
+    `<button data-mi="${it.id}"${it.danger?' class="danger"':""}>${esc(it.label)}</button>`).join("");
+  menu.style.left=Math.min(x,window.innerWidth-214)+"px";
+  menu.style.top=Math.min(y,window.innerHeight-menu.offsetHeight-20||y)+"px";
+  menu.classList.add("is-on");
+  menu.dataset.top=y;
+}
+function closeMenu(){ menu.classList.remove("is-on"); menu.removeAttribute("data-target"); }
+document.addEventListener("click",e=>{ if(!e.target.closest("#menu")) closeMenu(); });
+window.addEventListener("blur",closeMenu);
+
+function giftMenuItems(){
+  return [{id:"open",label:"Відкрити"},{id:"bought",label:"Позначити купленим"},{id:"copy",label:"Дублювати"},"-",
+          {id:"del",label:"Видалити",danger:true}];
+}
+document.addEventListener("contextmenu",e=>{
+  const host=e.target.closest("[data-ctx]"); if(!host) return;
+  e.preventDefault();
+  menu.dataset.target=host.dataset.ctx+":"+host.dataset.id;
+  openMenu(e.clientX,e.clientY, host.dataset.ctx==="gift"?giftMenuItems()
+    :[{id:"open",label:"Відкрити список"},{id:"rename",label:"Перейменувати"},"-",{id:"del",label:"Видалити список",danger:true}]);
+});
+menu.addEventListener("click",e=>{
+  const b=e.target.closest("[data-mi]"); if(!b) return;
+  const [kind,id]=(menu.dataset.target||"").split(":");
+  closeMenu();
+  if(kind==="gift"){
+    const l=curList(), g=getGift(l,id); if(!g) return;
+    if(b.dataset.mi==="open") go(`g/${l.id}/${g.id}`);
+    if(b.dataset.mi==="bought"){g.status="bought";persist();render();}
+    if(b.dataset.mi==="copy"){addGift(l,g.person,g.title+" (копія)",g.url);render();}
+    if(b.dataset.mi==="del") removeGift(l,g.id);
+  } else {
+    const l=getList(id); if(!l) return;
+    if(b.dataset.mi==="open") go("l/"+l.id);
+    if(b.dataset.mi==="rename") renameList(l);
+    if(b.dataset.mi==="del") deleteList(l);
+  }
+});
+
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-act]"); if(!el) return;
+  const act=el.dataset.act, l=curList();
+
+  if(act==="new-list"){ openListDlg(); return; }
+  if(act==="import"){ $$("dialog[open]").forEach(d=>d.close()); prepImport(); $("#importDlg").showModal(); $("#importText").focus(); return; }
+  if(act==="more"){ $("#moreDlg").showModal(); return; }
+  if(act==="route"){ syncRoute(); $("#routeDlg").showModal(); return; }
+  if(act==="rules"){ $$("dialog[open]").forEach(d=>d.close()); openRules(); return; }
+  if(act==="rename-list"){ $("#moreDlg").close(); renameList(l); return; }
+  if(act==="delete-list"){ $("#moreDlg").close(); deleteList(l); return; }
+  if(act==="clear"){ db.ui.q="";db.ui.filter="all";render(); return; }
+
+  if(act==="cycle"){
+    e.preventDefault(); e.stopPropagation();
+    const g=getGift(l,el.dataset.id); if(!g) return;
+    g.status=CYCLE[(CYCLE.indexOf(g.status)+1)%CYCLE.length]; persist(); render(); return;
+  }
+  if(act==="gift-menu"){
+    e.stopPropagation();
+    const r=el.getBoundingClientRect();
+    menu.dataset.target="gift:"+el.dataset.id;
+    openMenu(r.right-200,r.bottom+6,giftMenuItems()); return;
+  }
+  if(act==="set-status"){ const g=getGift(l,route.giftId); g.status=el.dataset.v; persist(); render(); return; }
+  if(act==="del-gift"){ removeGift(l,el.dataset.id); return; }
+  if(act==="add-sug"){
+    const g=getGift(l,route.giftId);
+    addGift(l,g.person,el.dataset.sug,null); render(); toast("Додано: "+el.dataset.sug); return;
+  }
+  if(act==="add-idea"){
+    addGift(l,el.dataset.person,el.dataset.idea,null); render(); toast("Додано: "+el.dataset.idea); return;
+  }
+  if(act==="del-tag"){
+    const p=l.people[route.person]; if(!p) return;
+    p.interests=p.interests.filter(t=>t!==el.dataset.tag); persist(); render(); return;
+  }
+  if(act==="search-web"){
+    const p=l.people[el.dataset.person]||{interests:[]};
+    const qq=encodeURIComponent("подарунок "+(p.interests||[]).slice(0,3).join(" ")+" ідеї");
+    window.open("https://www.google.com/search?q="+qq,"_blank","noopener"); return;
+  }
+  if(act==="rename-person"||act==="rename-person-page"){
+    const old=el.dataset.person||getGift(l,route.giftId).person;
+    const name=prompt("Кому цей подарунок?",old);
+    if(!name||!name.trim()) return;
+    const nn=name.trim();
+    l.gifts.forEach(g=>{if(g.person===old) g.person=nn;});
+    if(l.people[old]){l.people[nn]=l.people[old];delete l.people[old];}
+    persist();
+    if(route.name==="person") go(`p/${l.id}/${encodeURIComponent(nn)}`); else render();
+    return;
+  }
+});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-filter]"); if(!b) return;
+  db.ui.filter=b.dataset.filter; render();
+});
+document.addEventListener("click",e=>{
+  const c=e.target.closest("[data-close]"); if(c) $("#"+c.dataset.close).close();
+});
+
+/* ══ 11 · списки: створення, перейменування, видалення, імпорт ══ */
+let listKind="gift", editingList=null;
+function openListDlg(l){
+  editingList=l||null;
+  listKind=l?l.kind:"gift";
+  $("#listDlgTitle").textContent=l?"Перейменувати список":"Створити список";
+  $("#listSubmit").textContent=l?"Зберегти":"Створити";
+  $("#listName").value=l?l.name:"";
+  $("#listDate").value=l?(l.date||""):"";
+  $$(".kind-opt").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.kind===listKind)));
+  $("#listDlg").showModal(); setTimeout(()=>$("#listName").focus(),30);
+}
+$$(".kind-opt").forEach(b=>b.addEventListener("click",()=>{
+  listKind=b.dataset.kind; $$(".kind-opt").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+}));
+$("#listForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=$("#listName").value.trim()||"Новий список", date=$("#listDate").value;
+  if(editingList){ editingList.name=name; editingList.date=date; editingList.kind=listKind; }
+  else { const l=newList(name,listKind,date); db.ui.last=l.id; persist(); $("#listDlg").close(); go("l/"+l.id); return; }
+  persist(); $("#listDlg").close(); render();
+});
+const renameList=l=>openListDlg(l);
+function deleteList(l){
+  if(!l) return;
+  if(!confirm(`Видалити список «${l.name}» разом із ${l.gifts.length} позиціями?`)) return;
+  const i=db.lists.indexOf(l); db.lists.splice(i,1); persist();
+  go(""); toast(`Список «${l.name}» видалено`,"Повернути",()=>{db.lists.splice(i,0,l);persist();go("l/"+l.id);});
+}
+
+function parseImport(text){
+  const out=[]; let person=null;
+  for(let raw of (text||"").split(/\r?\n/)){
+    let line=raw.trim(); if(!line) continue;
+    const head=line.match(/^(.{1,40}?)\s*:\s*$/);
+    if(head){ person=head[1].trim(); continue; }
+    line=line.replace(/^[-–—*•·]\s*/,"").replace(/^\d+[.)]\s*/,"").trim();
+    if(!line) continue;
+    const p=parseQuick(line);
+    out.push({person:p.person||person||NOBODY,title:p.title,url:p.url});
+  }
+  return out;
+}
+$("#importText").addEventListener("input",()=>{
+  const rows=parseImport($("#importText").value);
+  const prev=$("#importPreview");
+  prev.hidden=!rows.length;
+  prev.innerHTML=rows.slice(0,40).map(r=>`<div><i>${esc(r.person)}</i><span>${esc(r.title)}</span></div>`).join("");
+  $("#importCount").textContent=rows.length?`${rows.length} ${plural(rows.length,"позиція","позиції","позицій")}`:"";
+  $("#importGo").disabled=!rows.length;
+});
+function prepImport(){
+  const cur=route.name!=="home"?curList():null;
+  $("#importTarget").innerHTML=`<option value="new">Новий список</option>`+
+    db.lists.map(l=>`<option value="${l.id}"${cur&&cur.id===l.id?" selected":""}>${esc(l.name)}</option>`).join("");
+  $("#importName").value=""; toggleImportName();
+}
+function toggleImportName(){ $("#importName").hidden=$("#importTarget").value!=="new"; }
+$("#importTarget").addEventListener("change",toggleImportName);
+
+$("#importGo").addEventListener("click",()=>{
+  const rows=parseImport($("#importText").value); if(!rows.length) return;
+  const t=$("#importTarget").value;
+  const l=t==="new" ? newList($("#importName").value.trim()||"Імпортований список","gift","") : getList(t);
+  rows.reverse().forEach(r=>addGift(l,r.person,r.title,r.url));
+  $("#importText").value=""; $("#importPreview").hidden=true; $("#importGo").disabled=true;
+  $("#importDlg").close(); persist(); go("l/"+l.id);
+  toast(`Імпортовано ${rows.length} ${plural(rows.length,"позицію","позиції","позицій")}`);
+});
+
+/* ══ 12 · видалення подарунка, тост ══ */
+let toastTimer;
+function toast(text,actionLabel,action){
+  const t=$("#toast"),b=$("#toastAct");
+  $("#toastText").textContent=text; b.hidden=!actionLabel;
+  if(actionLabel){b.textContent=actionLabel;b.onclick=()=>{action();hideToast();};}
+  t.classList.add("is-on"); clearTimeout(toastTimer); toastTimer=setTimeout(hideToast,5000);
+}
+const hideToast=()=>$("#toast").classList.remove("is-on");
+function removeGift(l,id){
+  const i=l.gifts.findIndex(g=>g.id===id); if(i<0) return;
+  const g=l.gifts[i]; l.gifts.splice(i,1); persist();
+  if(route.name==="gift"&&route.giftId===id) go("l/"+l.id); else render();
+  toast(`Видалено «${g.title.slice(0,26)}»`,"Повернути",()=>{l.gifts.splice(i,0,g);persist();render();});
+}
+
+/* ══ 13 · маршрут, довідник, файли ══ */
+function syncRoute(){
+  const l=curList(); if(!l) return;
+  $$("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===l.ctx.mode)));
+  $$("[data-eu]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.eu==="1")===l.ctx.eu)));
+  $("#rate").value=l.ctx.rate;
+  $("#routeNote").textContent=l.ctx.mode==="air"
+    ? "Літаком: безмитно товарів на €1000 на людину. Літієві батареї — тільки в салон."
+    : "Наземом: €500 і 50 кг на людину, якщо ти був за кордоном понад 24 години й не їздиш частіше ніж раз на 72.";
+}
+$$("[data-mode]").forEach(b=>b.addEventListener("click",()=>{curList().ctx.mode=b.dataset.mode;syncRoute();persist();render();}));
+$$("[data-eu]").forEach(b=>b.addEventListener("click",()=>{curList().ctx.eu=b.dataset.eu==="1";syncRoute();persist();render();}));
+$("#rate").addEventListener("input",e=>{curList().ctx.rate=Number(e.target.value)||0.92;persist();render();});
+
+function openRules(){
+  const l=curList()||{ctx:{mode:"air",eu:true}};
+  const lim=limitEur(l);
+  $("#rulesLimits").textContent=`Безмитно: товарів на €${lim}${l.ctx.mode==="land"?" і до 50 кг":""} на людину. Готівка — до €10 000. `+
+    `Алкоголь для 18+: 1 л міцного, 2 л вина, 5 л пива. Тютюн: 200 сигарет або 50 сигар, або 250 г. `+
+    `Продукти для себе — до €200. Понад ліміт: 10% мита і 20% ПДВ на суму перевищення.`;
+  $("#rulesBody").innerHTML=RULES.map(r=>{
+    const v=verdict({title:"",cat:r.id},l.ctx);
+    return `<div class="r"><div><b>${esc(r.label)}</b><p>${esc(WHERE[v.where])}</p></div>
+      <div><span class="dot dot--${v.meta.cls}">${v.meta.label}</span><p>${esc(v.notes[0])}</p></div></div>`;
+  }).join("");
+  $("#rulesDlg").showModal();
+}
+$("#exportBtn").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="podarunky.json"; a.click(); URL.revokeObjectURL(a.href);
+});
+$("#importFileBtn").addEventListener("click",()=>$("#importFile").click());
+$("#importFile").addEventListener("change",async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(Array.isArray(d.lists)) db=d;
+    else if(Array.isArray(d.gifts)){ const l=newList("Імпортований список","gift",""); l.gifts=d.gifts; if(d.ctx) Object.assign(l.ctx,d.ctx); }
+    else throw 0;
+    persist(); $("#moreDlg").close(); go(""); toast("Дані завантажено");
+  }catch(err){ toast("Файл не читається — потрібен JSON із цієї сторінки"); }
+  e.target.value="";
+});
+$("#printBtn").addEventListener("click",()=>{$("#moreDlg").close();setTimeout(()=>window.print(),150);});
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){ closeMenu(); if(!$$("dialog[open]").length&&route.name==="gift") go("l/"+route.listId); return; }
+  if(e.target.matches("input,textarea,select")) return;
+  if(e.key==="/"){ e.preventDefault(); const s=$("#q")||$("#quick"); if(s) s.focus(); }
+  if(e.key==="n"&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); openListDlg(); }
+});
+
+/* ══ 14 · старт ══ */
+(async function init(){
+  await restore();
+  if(!db.ui) db.ui={};
+  applyRoute();
+})();
+</script>
+</body>
+</html>
